@@ -57,7 +57,7 @@ The coordinator listens on loopback. The cross-device pilot used SSH forwarding 
 
 ## Quickstart
 
-The commands below were verified with Rust 1.99 on Windows. Use a C compiler for bundled SQLite. A Windows GNU toolchain needs MinGW-w64 with `gcc` on `PATH`. The native demo needs a graphical desktop. Python 3 is used for the optional process integration check.
+The commands below were verified with Rust 1.99 on Windows. Use a C compiler for bundled SQLite. A Windows GNU toolchain needs MinGW-w64 with `gcc` and `dlltool` on `PATH`. If your MinGW-w64 build has no `libgcc_eh` (w64devkit, for example), also run `$env:LIBRARY_PATH = "$(rustc --print sysroot)\lib\rustlib\x86_64-pc-windows-gnu\lib\self-contained"` before building. The native demo needs a graphical desktop. Python 3 is used for the optional process integration check.
 
 From the repo root, open the desktop in read-only fixture mode. It uses bundled synthetic data and needs no coordinator, account or inference service.
 
@@ -123,4 +123,4 @@ agent-studio/
 └── UPSTREAMS.json
 ```
 
-The [Studio API contract](docs/contracts/studio-v0.2.md), [shared chat contract](docs/contracts/chat-v0.3.md) and [upstream version record](UPSTREAMS.json) cover the original integration interfaces.
+The [Studio API contract](docs/contracts/studio-v0.2.md), [shared chat contract](docs/contracts/chat-v0.3.md) and [upstream version record](UPSTREAMS.json) cover the original integration interfaces. The adapters are original plugin code written against the Hermes Agent and OpenClaw plugin interfaces. Both upstream projects are MIT licensed and neither is vendored in this repo.
