@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Hybrid · Your agent workspace</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      background: #101519;
+      color: #e9efef;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1240px;
+      margin: auto;
+      padding: 32px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: -1px;
+    }
+    .muted {
+      color: #93a7ad;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border: 1px solid #34474e;
+      border-radius: 30px;
+      font-size: 12px;
+    }
+    h1 {
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 16px;
+    }
+    p {
+      margin: 8px 0 18px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+    }
+    section,
+    .card {
+      background: #182126;
+      border: 1px solid #2d3b42;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    section {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      color: #b7c7cd;
+      font-size: 13px;
+      margin: 14px 0 6px;
+    }
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid #45565e;
+      padding: 11px;
+      background: #10191e;
+      color: inherit;
+      width: 100%;
+    }
+    textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+    button {
+      cursor: pointer;
+      background: #bce9bc;
+      border-color: #bce9bc;
+      color: #142417;
+      font-weight: 650;
+      margin-top: 15px;
+    }
+    button.secondary {
+      background: transparent;
+      color: #c3d3da;
+      border-color: #45565e;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+    .row > * {
+      flex: 1;
+    }
+    .card {
+      margin-bottom: 12px;
+      padding: 17px;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+    .card pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 360px;
+      overflow: auto;
+      font:
+        13px/1.6 ui-monospace,
+        monospace;
+      background: #10191e;
+      padding: 13px;
+      border-radius: 8px;
+    }
+    .card button {
+      width: auto;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+    .good {
+      color: #bce9bc;
+    }
+    .bad {
+      color: #ffbe9f;
+    }
+    .workers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .notice {
+      padding: 12px;
+      background: #263538;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .empty {
+      padding: 35px 12px;
+      text-align: center;
+      color: #93a7ad;
+    }
+    summary {
+      cursor: pointer;
+      color: #bed2d9;
+    }
+    #auth {
+      max-width: 550px;
+      margin: 50px auto;
+    }
+    #app[hidden],
+    #auth[hidden] {
+      display: none;
+    }
+    footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: #93a7ad;
+    }
+    @media (max-width: 800px) {
+      body {
+        padding: 18px;
+      }
+      main {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">agent<span class="muted"> / </span>studio</div>
+    <span id="connection" class="tag">Connecting</span>
+  </header>
+  <div id="auth" hidden>
+    <h1>Your private workspace</h1>
+    <p class="muted">
+      Enter the client key from your local coordinator state.
+    </p>
+    <label for="token">Client key</label
+    ><input id="token" type="password" autocomplete="off" /><button
+      id="connect"
+    >
+      Connect
+    </button>
+  </div>
+  <div id="app" hidden>
+    <h1>One workspace. Both machines.</h1>
+    <p class="muted">
+      Start work here or from either harness. Follow the same task wherever it
+      runs.
+    </p>
+    <div id="workers" class="workers"></div>
+    <main>
+      <aside>
+        <section>
+          <h2>Start a task</h2>
+          <form id="task">
+            <label for="title">What are we working on?</label
+            ><input
+              id="title"
+              required
+              maxlength="200"
+              placeholder="A short, useful title"
+            /><label for="prompt">Instructions and completion criteria</label
+            ><textarea
+              id="prompt"
+              required
+              maxlength="32000"
+              placeholder="Describe the result you need and how to check it."
+            ></textarea>
+            <div class="row">
+              <div>
+                <label for="runtime">Harness</label
+                ><select id="runtime">
+                  <option value="hermes">Hermes</option>
+                  <option value="openclaw">OpenClaw</option>
+                </select>
+              </div>
+              <div>
+                <label for="node">Run on</label
+                ><select id="node">
+                  <option value="">Any device</option>
+                  <option value="macos-node">macOS node</option>
+                  <option value="windows-node">Windows node</option>
+                </select>
+              </div>
+            </div>
+            <button>Queue task</button>
+          </form>
+          <div id="notice" class="notice" hidden></div>
+          <button id="flush" class="secondary" hidden>
+            Submit saved requests
+          </button>
+          <p class="muted" style="font-size: 12px; margin-top: 14px">
+            Inspect a finished job's evidence before
+            accepting its result.
+          </p>
+        </section>
+        <section>
+          <h2>Help the system improve</h2>
+          <p class="muted">Report friction, a bug, or a better way to work.</p>
+          <form id="feedback">
+            <label for="feedback-text">What should change?</label
+            ><textarea id="feedback-text" required maxlength="8000"></textarea
+            ><button class="secondary">Record feedback</button>
+          </form>
+        </section>
+      </aside>
+      <div>
+        <section>
+          <h2>Shared tasks</h2>
+          <div id="jobs"></div>
+        </section>
+        <section>
+          <h2>Improvement inbox</h2>
+          <p class="muted">
+            Failures and your feedback become evidence for versioned fixes.
+          </p>
+          <div id="improvements"></div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      Shared Rust coordinator · Local SQLite state · Harness adapters
+      are interchangeable · Experimental pilot
+    </footer>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token =
+      location.hash.slice(1) || sessionStorage.getItem("hybrid-token") || "";
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    if (token) sessionStorage.setItem("hybrid-token", token);
+    let outbox = JSON.parse(localStorage.getItem("hybrid-outbox") || "[]");
+    let last = null;
+    function el(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+    function notice(text) {
+      $("notice").hidden = false;
+      $("notice").textContent = text;
+    }
+    async function api(path, body) {
+      const r = await fetch(path, {
+        method: body ? "POST" : "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        const e = new Error(data.error || "HTTP " + r.status);
+        e.status = r.status;
+        throw e;
+      }
+      return data;
+    }
+    function save() {
+      localStorage.setItem("hybrid-outbox", JSON.stringify(outbox));
+      $("flush").hidden = !outbox.length;
+      $("flush").textContent = "Submit " + outbox.length + " saved request(s)";
+    }
+    function render(s) {
+      $("workers").replaceChildren();
+      for (const w of s.workers) {
+        $("workers").append(
+          el(
+            "span",
+            w.node +
+              " · " +
+              w.runtimes.join(", ") +
+              " · " +
+              (w.online ? "connected" : "unavailable"),
+            "tag " + (w.online ? "good" : "muted"),
+          ),
+        );
+      }
+      const runtimes = [
+        ...new Set([
+          "hermes",
+          "openclaw",
+          ...s.workers.flatMap((w) => w.runtimes).filter((r) => r !== "improve"),
+        ]),
+      ];
+      const selected = $("runtime").value;
+      $("runtime").replaceChildren(
+        ...runtimes.map((r) => {
+          const o = el("option", r);
+          o.value = r;
+          return o;
+        }),
+      );
+      if (runtimes.includes(selected)) $("runtime").value = selected;
+      const expanded = new Set([...$("jobs").querySelectorAll("details[open]")].map((d) => d.dataset.job));
+      $("jobs").replaceChildren();
+      if (!s.jobs.length)
+        $("jobs").append(
+          el("div", "Your first task will appear here.", "empty"),
+        );
+      for (const j of s.jobs) {
+        const card = el("article", undefined, "card");
+        card.append(
+          el("h3", j.spec.title),
+          el(
+            "span",
+            j.state.replaceAll("_", " "),
+            "tag " +
+              (j.state === "completed"
+                ? "good"
+                : j.state === "failed" || j.state === "needs_review"
+                  ? "bad"
+                  : ""),
+          ),
+          el(
+            "p",
+            j.spec.runtime +
+              " · " +
+              (j.worker || j.spec.node || "waiting for a worker"),
+            "muted",
+          ),
+        );
+        const details = el("details");
+        details.dataset.job = j.id;
+        details.open = expanded.has(j.id);
+        details.append(
+          el("summary", "Request and result"),
+          el("pre", j.spec.prompt),
+        );
+        if (j.output) {
+          let output = j.output;
+          try {
+            const structured = JSON.parse(output);
+            if (Array.isArray(structured.payloads)) output = structured.payloads.map((p) => p.text || "").join("\n\n");
+          } catch {}
+          details.append(el("pre", output));
+        }
+        if (j.error) details.append(el("p", j.error, "bad"));
+        details.append(el("p", "Task " + j.id, "muted"));
+        card.append(details);
+        if (["queued", "running"].includes(j.state)) {
+          const b = el("button", "Cancel", "secondary");
+          b.onclick = async () => {
+            try {
+              await api("/api/jobs/" + j.id + "/cancel", {});
+              await refresh();
+            } catch (e) {
+              notice(e.message);
+            }
+          };
+          card.append(b);
+        }
+        $("jobs").append(card);
+      }
+      $("improvements").replaceChildren();
+      for (const f of s.feedback) {
+        const c = el("article", undefined, "card");
+        c.append(
+          el("span", f.state, "tag"),
+          el("p", f.text),
+          el("small", f.source, "muted"),
+        );
+        $("improvements").append(c);
+      }
+      if (!s.feedback.length)
+        $("improvements").append(el("div", "No observations yet.", "empty"));
+    }
+    async function refresh() {
+      if (!token) {
+        $("auth").hidden = false;
+        $("app").hidden = true;
+        return;
+      }
+      try {
+        const s = await api("/api/status");
+        $("auth").hidden = true;
+        $("app").hidden = false;
+        $("connection").textContent = "Connected";
+        $("connection").className = "tag good";
+        last = s;
+        render(s);
+      } catch (e) {
+        $("connection").textContent =
+          e.status === 401 ? "Sign in required" : "Disconnected";
+        $("connection").className = "tag bad";
+        if (e.status === 401) {
+          $("auth").hidden = false;
+          $("app").hidden = true;
+        } else if (last) {
+          notice(
+            "Connection unavailable. New requests will be saved in this browser until you submit them.",
+          );
+        }
+      }
+      save();
+    }
+    $("connect").onclick = () => {
+      token = $("token").value.trim();
+      sessionStorage.setItem("hybrid-token", token);
+      refresh();
+    };
+    $("task").onsubmit = async (e) => {
+      e.preventDefault();
+      const job = {
+        key: crypto.randomUUID(),
+        title: $("title").value,
+        prompt: $("prompt").value,
+        runtime: $("runtime").value,
+        node: $("node").value || null,
+      };
+      try {
+        const j = await api("/api/jobs", job);
+        notice("Queued " + j.spec.title);
+        $("task").reset();
+        await refresh();
+      } catch (err) {
+        if (err.status) {
+          notice(err.message);
+        } else {
+          outbox.push(job);
+          save();
+          notice(
+            "Saved locally. Use “Submit saved requests” after reconnecting.",
+          );
+          $("task").reset();
+        }
+      }
+    };
+    $("flush").onclick = async () => {
+      for (const item of [...outbox]) {
+        try {
+          await api("/api/jobs", item);
+          outbox = outbox.filter((j) => j.key !== item.key);
+          save();
+        } catch (e) {
+          await refresh();
+          notice(e.message);
+          return;
+        }
+      }
+      await refresh();
+      notice("All saved requests submitted.");
+    };
+    $("feedback").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/feedback", {
+          source: "user:" + crypto.randomUUID(),
+          text: $("feedback-text").value,
+        });
+        $("feedback").reset();
+        notice("Feedback recorded.");
+        await refresh();
+      } catch (err) {
+        notice(err.message);
+      }
+    };
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</html>

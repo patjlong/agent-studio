@@ -1,0 +1,1 @@
+{"id":"hybrid-stack","name":"Hybrid Stack","description":"Shared jobs across Hermes, OpenClaw and both devices","configSchema":{"type":"object","properties":{"clientFile":{"type":"string"}},"required":["clientFile"],"additionalProperties":false},"contracts":{"tools":["hybrid_tasks"]},"toolMetadata":{"hybrid_tasks":{"optional":true}}}

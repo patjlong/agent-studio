@@ -1,0 +1,45 @@
+# Agent Studio v0.3: conversations
+
+The chat API supports conversations with one or more explicitly selected agents. Conversations belong to the shared coordinator and remain available from both devices. Existing teams, workflows, messages, provider routes and operational history remain compatible.
+
+## Ownership
+
+- Core builder: `src/chat.rs`, its tests, and minimal integration in `src/studio.rs`, `src/server.rs`, `src/main.rs`, `src/store.rs`.
+- Desktop builder: `desktop/**`.
+- Root: adapters/context protocol, integration/live tests, release and council records, installation and operational vault coordination.
+
+## API
+
+Keep `/api/studio` schema version 2 and add `chat_version:1` and `chats` summaries (id, title, revision, state, created, updated, agent_ids, turn_count). Full transcripts use `GET /api/studio/chats/{id}`. Client and observer may read. GET never advances work.
+
+`POST /api/studio/chats/turns` requires client auth and exactly `{key,conversation_id:null|string,expected_revision:0|integer,agent_ids:[1..6 exact registered IDs],text}`. A null conversation creates it and its first turn atomically; title is a short deterministic excerpt of the first message. Existing conversations require the displayed revision and no active turn. Text is nonblank, at most 8000 UTF-8 bytes, preserved exactly. Keys bind the complete canonical immutable payload. Exact replay returns the original receipt before stale checks; changing any field rejects. Return full conversation plus `submitted_turn_id` and `payload_sha256`. No automatic retry after uncertain delivery.
+
+Conversation detail: `{id,title,revision,state,created,updated,agent_ids,turns:[{id,key,text,agent_ids,payload_sha256,created,state,history_omitted_turns,replies:[{agent_id,agent_name,character,accent,model_ref,model,provider,node,harness,job_id,state,text,error,created,updated}]}]}`. Reply states mirror durable jobs queued/running/completed/failed/cancelled/expired. Conversation state active or idle. Turn state active/completed/partial/failed/cancelled. Full visible replies are retained; provider envelopes or private prompt metadata are never shown as assistant prose. Historical identity/model metadata is frozen and independent of later agent edits. Transcripts and raw provider receipts remain private runtime data.
+
+`POST /api/studio/chats/{id}/cancel` accepts `{key,turn_id,expected_revision}`. Bind exact action and cancel only still-active jobs in that turn. Retain completed replies and full history; do not erase or replay results. Return full conversation. An idempotent repeated cancellation returns its receipt. A finished turn cannot be cancelled.
+
+`GET /api/studio/chats/receipts/{key}` is client/observer read-only inspection of an uncertain submission or cancellation. It returns the exact original recorded response, or 404 when no durable receipt exists; it never sends or retries a turn. URL-encode the key as a single path segment. Original receipts use compact immutable headers and the original new-turn body, referencing prior terminal turns that never change, so storage does not duplicate full history for every key.
+
+Durable storage is additive. Cap conversations at 100 turns (start a new conversation after that) and bound retained visible replies to 32000 bytes each with a clearly labelled excerpt and job provenance if exceeded. Snapshot summaries list at most 200 recent conversations; no transcript in the polling snapshot. Bound model history by selecting recent COMPLETE turns that fit within a 20000-byte serialized history budget (omit older whole turns, report omitted count); current user text remains complete and separate. Total JobSpec prompt must stay below 32000 bytes including framing. Escape control-heavy text safely and verify actual serialized length, not character estimates.
+
+## Execution and authority
+
+Each user turn queues exactly one reply from each selected agent. Replies within that turn are independent: each receives the same earlier conversation and current message, not sibling replies still being generated. The next user turn can address any chosen subset and sees the earlier shared discussion. No automatic agent debate, recursion, provider fallback, regeneration, or hidden model call. Rejected selection creates no partial jobs or messages.
+
+Freeze each agent profile, skills, tools, exact provider/model/node/runtime and history into ordinary durable JobSpecs. Validate model/harness/runtime compatibility, tool identities and skills' explicit-grant subsets. Only ready/listed model routes may start work, matching Studio runs. Effective chat tools are limited to available read-only `hybrid.status`; unavailable grants and workflow-only capabilities are recorded as `unavailable_tools:[{id,reason}]` in reply and execution metadata. They do not block conversational planning and cannot be claimed as usable. Disconnected workers leave real queued jobs, shown honestly; cancellation must still work. `execution.schema_version` remains 1, with `mode:"chat"`, conversation_id and turn_id. Chat results are plain conversational Markdown; do not apply workflow JSON directives, panels, memory writes or blueprint changes from chat replies. Context loader uses a distinct chat protocol and reasserts plain conversation after scoped role/skill knowledge. Existing read-only runtime restrictions stay in force.
+
+Core job `needs_review` maps to chat reply `expired`, with an explicit uncertain-outcome error and no automatic replay. Terminal partial/failed/cancelled turns may appear in later history with explicit reply states, always as whole turns. Reply metadata adds `text_is_excerpt` and `details_url` pointing to its retained job receipt. The current message is framed as exact raw UTF-8 text with a byte count; earlier history is JSON-escaped and measured after serialization. Final JobSpec prompt bytes remain within 32000, including framing.
+
+Before dispatch, verify all exact recipients and full final canonical payload; store/read back its hash binding and carry the pilot's message rule into the immutable model prompt. Chat does not grant external communication or new tools. A queued receipt is not a model reply. Worker output is reconciled in the background without resubmission and survives restarts. One malformed conversation must not starve other work.
+
+If stored conversation recipient metadata is damaged, polling retains that conversation with an empty display list and an explicit inspection error. This is a summary-only fallback: full reads and new mutations still fail closed, and GET never repairs storage. Conversation cancellation is atomic with its complete receipt; corruption in an older terminal transcript can therefore reject and roll back the cancellation. Recovery in that exceptional case requires inspecting the exact active job IDs through `/api/status` or retained job receipts, then using the existing client-authenticated `POST /api/jobs/{id}/cancel` for each verified active job. Preserve the database and repair the transcript separately; do not reinterpret a failed conversation cancellation as evidence that workers stopped.
+
+## Native experience
+
+Chat becomes the default front door. Provide searchable conversation history, New chat, one-to-six participant selection with character/name/role and assigned model availability, a focused transcript, multiline composer, and visible queue/working/finished/error/cancelled states. Recipients and full message are reviewed together before a separate deliberate Send action; changing either invalidates verification. Drafts survive refresh, conversation switching, failures and restart. Keep immutable uncertain requests until their outcome is inspected. Never clear text before a successful receipt. Enter inserts a newline; deliberate Send or a clearly documented reviewed shortcut sends. Avoid fake token streaming; a working indicator ends when the complete real reply arrives.
+
+Support readable Markdown paragraphs, headings, bullets and fenced code, selectable text, copy per reply, auto-follow only while already at the bottom, responsive layout at 800x560, explicit history-truncation notice, and clear offline/stale/reconnect behavior. Agent editing/model swaps remain reachable. Multi-agent recipients are explicit, not inferred from a team label. Preserve existing custom icon and desktop launcher.
+
+## Verification and longevity
+
+Two passes: behavior/recovery, then visual/usability polish and independent council. Test exact payload replay/conflict, stale revision, partial failure/cancel, model snapshot/history, restart, Unicode/bounds, API roles and legacy workflows. Run real local and subscription conversation probes, including multiple agents and follow-up recall. Inspect native screenshots on both machines; distinguish screenshots and backend tests from interactive input checks when OS automation permission is unavailable. Update the operational vault with chat semantics and revision-bound source guidance after final code is committed.

@@ -1,0 +1,9 @@
+name: hybrid-stack
+version: 0.1.0
+description: Shared jobs and feedback across Windows and macOS nodes.
+provides_tools:
+  - hybrid_tasks
+config_schema:
+  client_file:
+    type: str
+    description: Absolute path to the private Hybrid client connection file.

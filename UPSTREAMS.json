@@ -1,0 +1,8 @@
+{
+  "hermes_windows": {"repository":"https://github.com/NousResearch/hermes-agent","revision":"d923a5eb487a17c0a68801bba9ef0f56c81040a8","integration":"native plugin; core preserved"},
+  "hermes_mac": {"repository":"https://github.com/NousResearch/hermes-agent","revision":"b102999d8013a77c555ba481829e97dc6232158b","integration":"native plugin and existing AIAgent interface; isolated home"},
+  "openclaw_mac": {"repository":"https://github.com/openclaw/openclaw","package":"openclaw","version":"2026.10.9","reported_revision":"8b18b55","integration":"native plugin; isolated installation"},
+  "node_mac": {"version":"26.12.1","source":"https://nodejs.org/dist/v26.12.1/","verification":"archive matched official SHA-256 manifest"},
+  "windows_compiler": {"version":"w64devkit 2.11.0","sha256":"54c2bb9962e8a30c8270e34c5efc3d5fee579f53087fa7d435b95fbba2af7b2b"},
+  "automatic_upstream_updates": false
+}
