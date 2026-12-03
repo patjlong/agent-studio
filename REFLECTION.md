@@ -23,3 +23,13 @@ I study business information systems, have no computer science degree, and am no
 ## What I'd do differently
 
 Because the computer-use tool did not authorize Agent Studio, window captures (1440 by 960 and 800 by 560) and render tests stood in for mouse and keyboard testing. Claude on the Mac was logged out on 2 November 2026 (unverified after v0.3), and the coordinator still relies on one SQLite database with no failover.
+
+## Skills applied
+
+Codex wrote most of the code under my direction, and Claude Code reviewed it and made one later change. The README section "How I build with AI" lists which tool did what.
+
+- I used Rust, Tokio and axum to build the coordinator and HTTP API, and SQLite to persist jobs, leases, events and review receipts.
+- I integrated Hermes Agent and OpenClaw through Python and JavaScript adapters, keeping job routing and provider selection explicit.
+- I used eframe and egui to build a native Rust interface for team definitions, workflow review and internal messaging.
+- I used role-specific credentials, idempotency keys and SHA-256 payload digests to bind API authority and review to specific operations.
+- I tested concurrent claims, role boundaries, restart persistence and exact request and receipt handling with temporary databases and loopback fixtures.
