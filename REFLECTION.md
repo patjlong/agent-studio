@@ -2,6 +2,8 @@
 
 ## Skills applied
 
+Codex wrote most of the code under my direction, and Claude Code reviewed it and made one later change. The README section "How I build with AI" lists which tool did what.
+
 - I used Rust, Tokio and axum to build the coordinator and HTTP API, and SQLite to persist jobs, leases, events and review receipts.
 - I integrated Hermes Agent and OpenClaw through Python and JavaScript adapters, keeping job routing and provider selection explicit.
 - I used eframe and egui to build a native Rust interface for team definitions, workflow review and internal messaging.

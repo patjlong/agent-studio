@@ -17,16 +17,15 @@ I was switching between two computers and two agent tools, and I wanted one plac
 
 ## How I build with AI
 
-I don't build with one coding assistant. I combine Codex, Claude Code, Gemini through Antigravity, Grok, local Qwen and Inkling 2 Mini models and other open source tools, and I give each one the part of the work it fits. For this project I directed the design and controls.
-
-The tools that worked on this project, in the original Hybrid Agent Stack repo:
+I don't build with one coding assistant, or one assistant and its own sub-agents. In general I combine and orchestrate Codex, Claude Code, Gemini through Antigravity, Grok, local Qwen and Inkling 2 Mini models and other open source tools. Not every tool works on every project. On this one I directed the design and controls, and these tools built and reviewed it in the original Hybrid Agent Stack repo:
 
 - Codex (GPT-6 Astra) led the implementation. One root session wrote the original code and started six sub-agents: four built the studio core, native desktop, agent vault and chat, and two worked as skeptic reviewers.
 - Claude Code running Claude Sonnet 5.5 did fresh, tools-disabled council reviews of v0.2 and v0.3 under correctness, authority and usability lenses, and its findings led to fixes.
 - Codex CLI running GPT-6.1 Sol did a separate backend correctness review for the same releases.
-- Claude Code with Claude Opus 5.5 wrote the last change in the original repo, a vault sync fix with tests.
+- Claude Code with Claude Opus 5.5 made the last change in the original repo, a feature branch commit with tests that hands vault sync to a parent repository.
 - A Codex worker (GPT-6 Sol) runs inside the app to propose patches. One reviewed proposal was committed.
-- At runtime the app routes jobs to Gemma4 E4B Heretic on Ollama (the local default), Claude Haiku 4.5, GPT-6.1 Sol and GPT-6 Sol. Qwen3.5 4B Heretic was tested and failed qualification after fabricating status reports and getting stuck in an OpenClaw tool loop.
+
+The app also routes jobs to models at runtime. These are part of the product, not build tools. They are Gemma4 E4B Heretic on Ollama (the local default), Claude Haiku 4.5, GPT-6.1 Sol and GPT-6 Sol. Qwen3.5 4B Heretic was tested and failed qualification after fabricating status reports and getting stuck in an OpenClaw tool loop.
 
 Codex prepared this portfolio copy, Claude Opus reviewed it independently, and Claude Code orchestrated the export and screened it for leaks, with me directing and approving.
 
